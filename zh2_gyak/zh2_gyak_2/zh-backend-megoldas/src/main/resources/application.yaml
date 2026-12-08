@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: zh
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5436/car_dealer_db
+    username: car_dealer
+    password: Secret12345678.
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jpa:
+    # A tablakat a Liquibase hozza letre: a Hibernate ne nyuljon hozzajuk
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+
+springdoc:
+  swagger-ui:
+    path: /docs
+
+server:
+  port: 8084

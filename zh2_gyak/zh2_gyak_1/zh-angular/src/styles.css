@@ -1,0 +1,9 @@
+html, body, app-root {
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+
+.container {
+  padding: 20px;
+}

@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: zh
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    # A compose a 5435-os kulso portra teszi ki az adatbazist
+    url: jdbc:postgresql://localhost:5435/course_db
+    username: course_manager
+    password: Secret12345678.
+  jpa:
+    # A tablakat az init-db.sql hozza letre, a Hibernate ne nyuljon hozzajuk
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        # Indulaskor ne csatlakozzon az adatbazishoz a metaadatokert:
+        # igy a "mvn clean package" teszt adatbazis nelkul is lefut
+        boot:
+          allow_jdbc_metadata_access: false
+
+springdoc:
+  swagger-ui:
+    path: /docs
+
+server:
+  port: 8082

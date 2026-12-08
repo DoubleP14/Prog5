@@ -1,0 +1,26 @@
+<h2>Kurzusok</h2>
+
+@if (error()) {
+  <p class="hiba">{{ error() }}</p>
+}
+
+<table>
+  <thead>
+  <tr>
+    <th>Id</th>
+    <th>Név</th>
+  </tr>
+  </thead>
+  <tbody>
+    @for (course of courses(); track course.id) {
+      <tr>
+        <td>{{ course.id }}</td>
+        <td>{{ course.name }}</td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="2">Nincs megjeleníthető kurzus.</td>
+      </tr>
+    }
+  </tbody>
+</table>

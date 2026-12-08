@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autókereskedések</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #222; }
+    header { background: #1976d2; color: #fff; padding: 14px 20px; font-size: 1.3rem; font-weight: 600; }
+    main { padding: 20px; max-width: 1000px; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; vertical-align: top; }
+    th { background: #eceff3; }
+    .ar { text-align: right; white-space: nowrap; }
+    .hiba { color: #c62828; }
+    ul { margin: 0; padding-left: 18px; }
+  </style>
+</head>
+<body>
+<header>Autókereskedések</header>
+<main>
+  <!-- 5. feladat (bonusz): a tablazat adatat a backend /api/car-dealer vegpontja adja.
+       A Spring Boot a static mappa tartalmat a / cimen szolgalja ki, ezert nem kell CORS. -->
+  <p id="allapot">Betöltés…</p>
+  <table>
+    <thead>
+    <tr><th>Id</th><th>Név</th><th>Cím</th><th>Forgalmazott járművek</th></tr>
+    </thead>
+    <tbody id="sorok"></tbody>
+  </table>
+</main>
+<script>
+  const ft = new Intl.NumberFormat('hu-HU');
+
+  // Szoveg biztonsagos beillesztese: a textContent nem ertelmezi HTML-kent az adatot
+  function cella(sor, szoveg, osztaly) {
+    const td = document.createElement('td');
+    td.textContent = szoveg;
+    if (osztaly) td.className = osztaly;
+    sor.appendChild(td);
+    return td;
+  }
+
+  fetch('/api/car-dealer')
+    .then(valasz => {
+      if (!valasz.ok) throw new Error('HTTP ' + valasz.status);
+      return valasz.json();
+    })
+    .then(kereskedesek => {
+      const tbody = document.getElementById('sorok');
+      for (const k of kereskedesek) {
+        const sor = document.createElement('tr');
+        cella(sor, k.id);
+        cella(sor, k.name);
+        cella(sor, k.address);
+        const jarmuvek = cella(sor, '');
+        const lista = document.createElement('ul');
+        for (const v of k.vehicles) {
+          const li = document.createElement('li');
+          li.textContent = `${v.brand} ${v.model} (${v.manufactureYear}) – ${ft.format(v.price)} Ft`;
+          lista.appendChild(li);
+        }
+        if (k.vehicles.length === 0) jarmuvek.textContent = 'Nincs forgalmazott jármű';
+        else jarmuvek.appendChild(lista);
+        tbody.appendChild(sor);
+      }
+      document.getElementById('allapot').textContent = `${kereskedesek.length} kereskedés`;
+    })
+    .catch(e => {
+      const allapot = document.getElementById('allapot');
+      allapot.textContent = 'Nem sikerült betölteni az adatokat (' + e.message + ').';
+      allapot.className = 'hiba';
+    });
+</script>
+</body>
+</html>

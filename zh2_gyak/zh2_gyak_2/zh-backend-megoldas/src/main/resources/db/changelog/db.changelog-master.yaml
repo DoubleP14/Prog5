@@ -1,0 +1,84 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-car-dealer
+      author: zh
+      changes:
+        - createTable:
+            tableName: car_dealer
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 2-vehicle
+      author: zh
+      changes:
+        - createTable:
+            tableName: vehicle
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: brand
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: model
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: manufacture_year
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: car_dealer_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_vehicle_car_dealer
+                    references: car_dealer(id)
+
+  - changeSet:
+      id: 3-demo-data
+      author: zh
+      changes:
+        - sql:
+            sql: |
+              insert into car_dealer (name, address) values
+                  ('Pécsi Autóház', '7622 Pécs, Rákóczi út 10.'),
+                  ('Baranya Autó', '7630 Pécs, Budai út 55.');
+              insert into vehicle (brand, model, manufacture_year, price, car_dealer_id)
+              select v.brand, v.model, v.ev, v.ar, d.id
+              from (values ('Pécsi Autóház', 'Suzuki', 'Vitara', 2021, 7900000),
+                           ('Pécsi Autóház', 'Skoda', 'Octavia', 2019, 6200000),
+                           ('Pécsi Autóház', 'Toyota', 'Corolla', 2022, 8900000),
+                           ('Baranya Autó', 'Opel', 'Astra', 2018, 4500000)) as v(dealer, brand, model, ev, ar)
+                       join car_dealer d on d.name = v.dealer;

@@ -1,0 +1,40 @@
+<button routerLink="/car-dealers">&larr; Vissza a listához</button>
+
+@if (error()) {
+  <p class="hiba">{{ error() }}</p>
+}
+
+@if (carDealer(); as carDealer) {
+  <h2>{{ carDealer.name }}</h2>
+  <p>{{ carDealer.address }}</p>
+
+  <h3>Forgalmazott járművek</h3>
+  <table>
+    <thead>
+    <tr>
+      <th>Id</th>
+      <th>Márka</th>
+      <th>Típus</th>
+      <th>Évjárat</th>
+      <th class="ar">Ár</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @for (vehicle of carDealer.vehicles; track vehicle.id) {
+        <tr>
+          <td>{{ vehicle.id }}</td>
+          <td>{{ vehicle.brand }}</td>
+          <td>{{ vehicle.model }}</td>
+          <td>{{ vehicle.manufactureYear }}</td>
+          <td class="ar">{{ vehicle.price | number }} Ft</td>
+          <td><button (click)="removeCar(vehicle)">Törlés</button></td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">Nincs forgalmazott jármű.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

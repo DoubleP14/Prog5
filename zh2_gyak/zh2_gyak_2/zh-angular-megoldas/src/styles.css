@@ -1,0 +1,34 @@
+html, body, app-root {
+  margin: 0;
+  padding: 0;
+  display: block;
+  font-family: system-ui, sans-serif;
+}
+
+.container {
+  padding: 20px;
+}
+
+table {
+  border-collapse: collapse;
+  min-width: 500px;
+}
+
+th, td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background: #eceff3;
+}
+
+.ar {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.hiba {
+  color: #c62828;
+}
