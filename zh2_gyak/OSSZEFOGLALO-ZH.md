@@ -287,6 +287,35 @@ A `<...>` részeket cseréld. A teljes, működő példák: `zh_nullarol/megolda
 
 **1–N kapcsolat, ahol a gyerekeket a szülővel együtt mentjük** (pl. kereskedés + járművek): `@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)` + `@JoinColumn(name = "<szulo>_id", nullable = false)` a szülőben, a DTO-ban `List<@Valid GyerekDTO>`, mentés `saveAndFlush`-sal. Részletesen: `zh_autokereskedes_nullarol/LEPESROL-LEPESRE.md`.
 
+### 5.0 A projekt létrehozása (IntelliJ → *New Project → Spring Boot*)
+
+| Mező | Érték |
+|---|---|
+| Name | `zh-backend` |
+| Location | egy **új, üres** mappa |
+| Create Git repository | **ne** legyen bepipálva |
+| Language | Java |
+| **Type** | **Maven** (az alapértelmezés néha Gradle!) |
+| Group | `hu.mik.pte.prog5` |
+| Artifact | pl. `zh` (ebből lesz a főosztály neve: `ZhApplication`) |
+| Package name | pl. `hu.mik.pte.prog5.zh` |
+| JDK / Java | **25** |
+| Packaging | **Jar** |
+| Configuration | **YAML** |
+
+**Next → Spring Boot: 4.2.0** (ne SNAPSHOT), és ez az **5 függőség**:
+
+| Keresd így | Mire kell |
+|---|---|
+| **Spring Web** | REST végpontok |
+| **Spring Data JPA** | adatbázis (JDBC-vel: *Spring Data JDBC* vagy *JDBC API*) |
+| **Validation** | `@NotBlank`, `@Email`, `@Valid` |
+| **PostgreSQL Driver** | kapcsolat a Postgreshez |
+| **SpringDoc OpenAPI** | Swagger, `@Tag`, `@Operation` |
+| (*Spring Security*) | csak ha a feladat bejelentkezést kér |
+
+**Lombok: NEM.** Create után várd meg a Syncet, és ha `ProjectUtils` hibát ír, a `.mvn/wrapper/maven-wrapper.properties`-ben 3.10.3 → 3.10.2.
+
 ### 5.1 `docker-compose.yml` (a `pom.xml` mellé)
 ```yaml
 name: <projekt>-iekoo6
