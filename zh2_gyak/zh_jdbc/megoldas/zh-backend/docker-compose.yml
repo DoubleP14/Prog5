@@ -1,0 +1,17 @@
+name: zh-jdbc-iekoo6
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: volunteer_db
+      POSTGRES_USER: volunteer_manager
+      POSTGRES_PASSWORD: Volunteer2026!
+    ports:
+      - "5439:5432"
+    volumes:
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

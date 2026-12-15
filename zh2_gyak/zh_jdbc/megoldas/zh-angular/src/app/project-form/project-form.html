@@ -1,0 +1,21 @@
+<h2>Új projekt</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label for="name">Név</label>
+  <input id="name" type="text" formControlName="name">
+
+  <label for="location">Helyszín</label>
+  <input id="location" type="text" formControlName="location">
+
+  <label for="deadline">Határidő</label>
+  <input id="deadline" type="date" formControlName="deadline">
+
+  <label for="maxVolunteers">Létszám</label>
+  <input id="maxVolunteers" type="number" formControlName="maxVolunteers">
+
+  <p><button type="submit">Mentés</button></p>
+</form>

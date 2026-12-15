@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: volunteer
+
+  datasource:
+    url: jdbc:postgresql://localhost:5439/volunteer_db
+    username: volunteer_manager
+    password: Volunteer2026!
+  # Enelkul a Spring Data JDBC indulaskor az adatbazistol kerdezi meg a nyelvjarast,
+  # igy a "mvn clean package" teszt adatbazis nelkul elbukik
+  data:
+    jdbc:
+      dialect: postgresql
+
+springdoc:
+  swagger-ui:
+    path: /docs
+
+server:
+  port: 8081

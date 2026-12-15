@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  padding: 20px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 1px solid #d0d4dc;
+}
+
+.error {
+  color: #c62828;
+}
+
+label {
+  display: block;
+  margin: 12px 0 4px;
+}
