@@ -1,0 +1,32 @@
+<p><a routerLink="/projects">&larr; Vissza a projektekhez</a></p>
+
+<h2>A(z) {{ projectId }}. projekt önkéntesei</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (volunteers(); as volunteers) {
+  @if (volunteers.length > 0) {
+    <table>
+      <thead>
+      <tr>
+        <th>Név</th>
+        <th>E-mail-cím</th>
+        <th>Telefonszám</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (volunteer of volunteers; track volunteer.id) {
+          <tr>
+            <td>{{ volunteer.name }}</td>
+            <td>{{ volunteer.email }}</td>
+            <td>{{ volunteer.phone }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>Erre a projektre még senki nem jelentkezett.</p>
+  }
+}

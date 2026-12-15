@@ -1,0 +1,36 @@
+<h2>Nyitott projektek</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (projects(); as projects) {
+  <table>
+    <thead>
+    <tr>
+      <th>Azonosító</th>
+      <th>Név</th>
+      <th>Helyszín</th>
+      <th>Határidő</th>
+      <th>Létszám</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @for (project of projects; track project.id) {
+        <tr>
+          <td>{{ project.id }}</td>
+          <td>{{ project.name }}</td>
+          <td>{{ project.location }}</td>
+          <td>{{ project.deadline | date: 'yyyy.MM.dd.' }}</td>
+          <td>{{ project.maxVolunteers }}</td>
+          <td><a [routerLink]="['/projects', project.id, 'volunteers']">Önkéntesek</a></td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">Nincs nyitott projekt.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

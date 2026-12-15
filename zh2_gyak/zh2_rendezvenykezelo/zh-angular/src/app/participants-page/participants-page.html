@@ -1,0 +1,32 @@
+<p><a routerLink="/events">&larr; Vissza a rendezvényekhez</a></p>
+
+<h2>A(z) {{ eventId }}. rendezvény résztvevői</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (participants(); as participants) {
+  @if (participants.length > 0) {
+    <table>
+      <thead>
+      <tr>
+        <th>Név</th>
+        <th>E-mail-cím</th>
+        <th>Szervezet</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (participant of participants; track participant.id) {
+          <tr>
+            <td>{{ participant.name }}</td>
+            <td>{{ participant.email }}</td>
+            <td>{{ participant.organization }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>Erre a rendezvényre még senki nem jelentkezett.</p>
+  }
+}

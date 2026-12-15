@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: eventplanner
+
+  # 1. feladat: ugyanazok az adatok, mint a docker-compose.yml-ben
+  datasource:
+    url: jdbc:postgresql://localhost:5436/event_db
+    username: event_manager
+    password: Event2026Secret!
+
+  jpa:
+    # A tablakat az init-db.sql hozza letre, a Hibernate ne nyuljon hozzajuk
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    # Ezek miatt fut le a "mvn clean package" tesztje elinditott adatbazis nelkul is
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        boot:
+          allow_jdbc_metadata_access: false
+
+# 6. feladat: a Swagger UI cime http://localhost:8081/docs
+springdoc:
+  swagger-ui:
+    path: /docs
+
+# Az Angular service (basePath) a 8081-es portot hivja
+server:
+  port: 8081

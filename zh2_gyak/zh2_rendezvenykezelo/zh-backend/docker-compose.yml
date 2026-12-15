@@ -1,0 +1,21 @@
+# 1. feladat. A projekt neve tartalmazza a Neptun-kodot (csak kisbetus lehet!)
+name: zh-rendezveny-iekoo6
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: event_db
+      POSTGRES_USER: event_manager
+      POSTGRES_PASSWORD: Event2026Secret!
+    ports:
+      # "kulso:belso"
+      - "5436:5432"
+    volumes:
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      # Az adatok nevesitett volume-ban, igy a kontener ujrainditasa utan is megmaradnak
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

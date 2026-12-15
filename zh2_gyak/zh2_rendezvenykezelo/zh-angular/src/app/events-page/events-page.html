@@ -1,0 +1,36 @@
+<h2>Közelgő rendezvények</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (events(); as events) {
+  <table>
+    <thead>
+    <tr>
+      <th>Azonosító</th>
+      <th>Megnevezés</th>
+      <th>Helyszín</th>
+      <th>Kezdés időpontja</th>
+      <th>Kapacitás</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @for (event of events; track event.id) {
+        <tr>
+          <td>{{ event.id }}</td>
+          <td>{{ event.title }}</td>
+          <td>{{ event.location }}</td>
+          <td>{{ event.startDate | date: 'yyyy.MM.dd. HH:mm' }}</td>
+          <td>{{ event.capacity }}</td>
+          <td><a [routerLink]="['/events', event.id, 'participants']">Résztvevők</a></td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">Nincs közelgő rendezvény.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
