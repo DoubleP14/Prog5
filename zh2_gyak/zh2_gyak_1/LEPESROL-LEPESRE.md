@@ -1,5 +1,7 @@
 # ZH2 (kurzus–hallgató) – lépésről lépésre
 
+> ⚠️ **RÉGI FORMÁTUM.** Ez még a kiinduló projektes ZH, **Lombokkal és ModelMapperrel**, Spring Boot 3.5-tel és Java 21-gyel. A mostani szabályok szerint (Lombok, ModelMapper és MapStruct nélkül, kiinduló projekt nélkül) átírt változat: **[`../zh_kurzus_nullarol`](../zh_kurzus_nullarol)**. A régi feladatlap miatt maradt meg, mintának **ne** ezt használd.
+
 Ez a jegyzet abban a sorrendben megy végig a ZH-n, ahogy együtt csináltuk: minden lépésnél a **kész fájl**, a **magyarázat**, az **ellenőrzés** és a **gyakori hibák**. A rövid áttekintés a `MAGYARAZAT.md`-ben van, a teljes kész kód a `zh-backend` és `zh-angular` mappában.
 
 **Hogyan használd:** csomagold ki a két eredeti zipet egy új mappába, és csináld végig egyedül. Ebbe a jegyzetbe csak akkor nézz, ha elakadsz, és jegyezd fel, hol akadtál el.

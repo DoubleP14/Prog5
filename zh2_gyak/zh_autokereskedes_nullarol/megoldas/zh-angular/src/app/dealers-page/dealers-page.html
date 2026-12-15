@@ -1,0 +1,34 @@
+<h2>Kereskedések</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (carDealers(); as carDealers) {
+  <table>
+    <thead>
+    <tr>
+      <th>Azonosító</th>
+      <th>Név</th>
+      <th>Cím</th>
+      <th>Járművek</th>
+      <th></th>
+    </tr>
+    </thead>
+    <tbody>
+      @for (carDealer of carDealers; track carDealer.id) {
+        <tr>
+          <td>{{ carDealer.id }}</td>
+          <td>{{ carDealer.name }}</td>
+          <td>{{ carDealer.address }}</td>
+          <td>{{ carDealer.vehicles.length }} db</td>
+          <td><a [routerLink]="['/car-dealers', carDealer.id]">Részletek</a></td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">Nincs kereskedés.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

@@ -3,6 +3,19 @@
 Amit kapsz: **a feladatlap (PDF) és az `init-db.sql`**. Minden mást te írsz.
 Tilos: **Lombok, ModelMapper, MapStruct**. Felület: **csak Angular**.
 
+**A gyakorlók, mind a mostani formában** (feladatlap + `init-db.sql` + kipróbált megoldás + leírás):
+
+| Mappa | Mit gyakorol |
+|---|---|
+| `zh2_rendezvenykezelo` | **a 12.10-i valódi ZH**: N–M, lemondás, kapacitás, közelgők |
+| `zh_kurzus_nullarol` | N–M, archiválás, **`CREATE DATABASE` az SQL-ben, nincs cascade** |
+| `zh_autokereskedes_nullarol` | **1–N, a lista szinkronizálása** (új / módosult / törölt), törlés gomb az Angularban, Dockerfile |
+| `zh_nullarol` | N–M + 1–N, Angular űrlap |
+| `zh_jdbc` | ugyanaz JPA helyett `JdbcTemplate`-tel |
+| `zh_mindenes` | + az első ZH anyaga: security, `@PreAuthorize`, `@PostFilter`, `@Qualifier`, I18n |
+
+A `zh2_gyak_1` és a `zh2_gyak_2` **régi formátum** (Lombok, mapper), csak a feladatlapok miatt maradtak meg.
+
 **Kérdezd meg a tanártól, milyen segédanyag használható a ZH-n.** Ha semmi, ezt a jegyzetet fejből kell tudnod. A „sablon” részeket akkor is érdemes kívülről tudni.
 
 Tartalom:
@@ -271,6 +284,8 @@ A három ZH2-es feladatlap (kurzus, autókereskedés, rendezvénykezelő) szinte
 ## 5. Sablonok
 
 A `<...>` részeket cseréld. A teljes, működő példák: `zh_nullarol/megoldas` és `zh2_rendezvenykezelo`.
+
+**1–N kapcsolat, ahol a gyerekeket a szülővel együtt mentjük** (pl. kereskedés + járművek): `@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)` + `@JoinColumn(name = "<szulo>_id", nullable = false)` a szülőben, a DTO-ban `List<@Valid GyerekDTO>`, mentés `saveAndFlush`-sal. Részletesen: `zh_autokereskedes_nullarol/LEPESROL-LEPESRE.md`.
 
 ### 5.1 `docker-compose.yml` (a `pom.xml` mellé)
 ```yaml
@@ -630,6 +645,29 @@ ngOnInit(): void {
 **Űrlap** (Gyak11): `ReactiveFormsModule`, `FormGroup` + `FormControl('', { nonNullable: true, validators: [Validators.required] })`, `[formGroup]` + `formControlName` + `(ngSubmit)`, `getRawValue()`.
 
 **Tesztek:** a routert használó komponensek `.spec.ts`-ébe `providers: [provideRouter([])]`, az `app.spec.ts`-ben a régi „Hello” helyett a Neptun-kódot keresd.
+
+### 5.12 Bónusz: Dockerfile (ha kérik)
+A `pom.xml` mellé, kiterjesztés nélkül. Java 25-tel kipróbálva (`zh_autokereskedes_nullarol`):
+```dockerfile
+# 1. lepes: forditas, ebbol jon letre a jar ("builder")
+FROM maven:3-eclipse-temurin-25 AS builder
+WORKDIR /build
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+COPY src ./src
+RUN mvn -B -q package -DskipTests
+
+# 2. lepes: csak a JRE + a kesz jar
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=builder /build/target/*.jar app.jar
+EXPOSE <server.port>
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
+- **A két `FROM` sorban a Java verzió egyezzen a `pom.xml`-lel** (`<java.version>25`).
+- Ellenőrzés a `pom.xml` mappájában: `docker build -t zh-backend .` (a pont a végén kell).
+- Futtatás: `docker run --rm -p <port>:<port> -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:<db port>/<db> zh-backend`. A konténerben a `localhost` maga a konténer, ezért kell a `host.docker.internal`.
+- Az első build 1–2 percig tart, mert letölti a két alap image-et.
 
 ---
 

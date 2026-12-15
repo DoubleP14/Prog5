@@ -1,5 +1,7 @@
 # Autókereskedés ZH – magyarázat
 
+> ⚠️ **RÉGI FORMÁTUM.** Ez még a kiinduló projektes ZH, **Lombokkal, MapStructtal és Liquibase-zel**, Spring Boot 3.5-tel és Java 21-gyel. A mostani szabályok szerint (Lombok és mapper nélkül, kiinduló projekt nélkül, `init-db.sql`-lel) átírt változat: **[`../zh_autokereskedes_nullarol`](../zh_autokereskedes_nullarol)**. A régi feladatlap miatt maradt meg, mintának **ne** ezt használd.
+
 A feladat a `FELADAT.pdf`, kiegészítve a lenti **6. feladattal (Angular)**. **A kiinduló projekteket én raktam össze**, mert a valódik nem voltak meg. A mezők, a táblák és a portok ezért eltérhetnek a valódi ZH-étól, de a feladatok és a nehéz részek ugyanazok.
 
 | Mappa | Mire |

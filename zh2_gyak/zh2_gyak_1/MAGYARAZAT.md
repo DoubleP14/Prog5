@@ -1,5 +1,7 @@
 # ZH2 megoldás – magyarázat
 
+> ⚠️ **RÉGI FORMÁTUM.** Ez még a kiinduló projektes ZH, **Lombokkal és ModelMapperrel**, Spring Boot 3.5-tel és Java 21-gyel. A mostani szabályok szerint (Lombok, ModelMapper és MapStruct nélkül, kiinduló projekt nélkül) átírt változat: **[`../zh_kurzus_nullarol`](../zh_kurzus_nullarol)**. A régi feladatlap miatt maradt meg, mintának **ne** ezt használd.
+
 A `zh2.pdf` feladatai lépésenként. A kódban ugyanezek a feladatszámok szerepelnek kommentben.
 
 > **Részletes, lépésről lépésre változat:** [LEPESROL-LEPESRE.md](LEPESROL-LEPESRE.md) – minden feladatnál kész fájl, magyarázat, ellenőrző táblázat (Swagger-próbák), gyakori hibák, a Dockerfile változatai, a leadás és a ZH-stratégia. Ez a fájl a rövid áttekintés.
