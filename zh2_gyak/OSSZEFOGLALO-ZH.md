@@ -168,6 +168,30 @@ Tartalom:
 | `ON DELETE CASCADE` | annak a törlésénél nem kell kézzel kivenni a kapcsolatokat |
 | nincs cascade | törlés előtt ki kell venni a kapcsolatokat (vagy a feladat eleve nem enged törölni) |
 
+### Döntési lista: a PDF és az SQL együtt
+
+Kiinduló kód nélkül **minden döntés a két fájlból jön**. Mielőtt kódot írsz, válaszold meg ezeket:
+
+| # | Kérdés | Honnan | Hogyan döntesz | Példa (kurzus / rendezvény) |
+|---|---|---|---|---|
+| 1 | Kell-e `POSTGRES_DB`? | **SQL** | van `CREATE DATABASE` → **nem**; nincs → **igen** | kurzus: nem · rendezvény: igen |
+| 2 | Mi az adatbázis neve a yaml-ba? | **SQL** vagy **PDF** | a `CREATE DATABASE` neve, vagy amit a PDF a compose-hoz megad | `course_db` · `event_db` |
+| 3 | Milyen típus az `id`? | **SQL** | `BIGSERIAL` → `Long`; `SERIAL` → `Long` is működik, de a `validate` próba hibát ad | `SERIAL` · `BIGSERIAL` |
+| 4 | N–M vagy 1–N? | **SQL** | külön tábla csak két idegen kulccsal → **N–M**; idegen kulcs a gyerek táblában → **1–N** | N–M · N–M |
+| 5 | **Melyik a gazda** (hova a `@JoinTable`)? | **PDF** | melyik **controllerbe és service-be** kéri a kapcsolat végpontjait | *„a CourseController-be … CourseService-be”* → `Course` · *„az EventController-be … EventService-be”* → `Event` |
+| 6 | A `@JoinTable` nevei | **SQL** | a kapcsolótábla neve; `joinColumns` = a gazda oszlopa, `inverseJoinColumns` = a másiké | `course_student`, `course_id`, `student_id` |
+| 7 | Van-e `ON DELETE CASCADE` a kapcsolótáblán? | **SQL** | a nem-gazda oldal oszlopán | kurzus: nincs · rendezvény: van (`participant_id`) |
+| 8 | Kéri-e a PDF a **nem-gazda** oldal törlését? | **PDF** | a service felsorolásában van-e `delete…` | `deleteStudent` · `deleteParticipant` |
+| 9 | **Kell-e `mappedBy`?** | **7 + 8** | törlést kér **és nincs** cascade → **kell** (törlés előtt `x.getGazdak().forEach(g -> g.getXek().remove(x))`); különben nem | kurzus: **kell** · rendezvény: nem |
+| 10 | „Ne törölje, csak…” | **PDF** | melyik flag lesz `true` | `archived` · `cancelled` |
+| 11 | Van alapérték nélküli `NOT NULL` boolean? | **SQL** + **PDF** | `= false` az entitásban **és** a create-ben | mindkettő |
+| 12 | Milyen külön lekérdezések kellenek? | **PDF** (2. feladat) | metódusnév: `findBy…` | `findByArchivedFalse…` · `findByCancelledFalseAndStartDateAfter…` |
+| 13 | Milyen szabályok vannak a kapcsolaton? | **PDF** (5. feladat) | 404-ek (létezik-e), aztán 409-ek (már fel van véve, betelt…) | 1 szabály · 3 szabály |
+| 14 | Mik a pontos útvonalak? | **PDF** (4., 5. **és 7.** feladat) | az Angular rész gyakran megadja a backend útvonalát is | `/api/events/upcoming` |
+| 15 | Melyik port? | **PDF** | compose: külső port; backend: amit az Angular service vár | 5435 / 8082 · 5436 / 8081 |
+
+**A Hibernate csak a gazda oldal változásait írja az adatbázisba:** `course.getStudents().add(student)` → INSERT ✅, `student.getCourses().add(course)` → semmi ❌, hibaüzenet nélkül.
+
 ---
 
 ## 4b. A feladatlap mondatai: mi mire utal
