@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: zh
+  datasource:
+    url: jdbc:postgresql://localhost:5435/course_db
+    username: course_manager
+    password: Secret12345678.
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        boot:
+          allow_jdbc_metadata_access: false
+
+springdoc:
+  swagger-ui:
+    path: /docs
+
+server:
+  port: 8082

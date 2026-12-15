@@ -1,0 +1,30 @@
+<p><a routerLink="/courses">&larr; Vissza a kurzusokhoz</a></p>
+
+<h2>A(z) {{ courseId }}. kurzus hallgatói</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (students(); as students) {
+  @if (students.length > 0) {
+    <table>
+      <thead>
+      <tr>
+        <th>Név</th>
+        <th>E-mail-cím</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (student of students; track student.id) {
+          <tr>
+            <td>{{ student.name }}</td>
+            <td>{{ student.email }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>Erre a kurzusra még senki nem jelentkezett.</p>
+  }
+}

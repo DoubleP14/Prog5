@@ -1,0 +1,17 @@
+name: zh-kurzus-iekoo6
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      # POSTGRES_DB nem kell: az init-db.sql maga hozza letre a course_db-t (CREATE DATABASE)
+      POSTGRES_USER: course_manager
+      POSTGRES_PASSWORD: Secret12345678.
+    ports:
+      - "5435:5432"
+    volumes:
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
