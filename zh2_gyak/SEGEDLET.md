@@ -220,6 +220,45 @@ public class <Osztaly> {
 | `TIMESTAMP` / `DATE` | `LocalDateTime` / `LocalDate` |
 | `start_date` | `startDate` (magától átalakul) |
 
+### Mit írsz kézzel, és mit generálsz Alt+Inserttel?
+
+**Kézzel:** `package`, importok, `@Entity`, a mezők az annotációikkal (kezdőértékkel: `= false`, `= new HashSet<>()`), és a **`protected` üres konstruktor**. A kurzor az utolsó `}` elé, majd **mindig ez a négy lépés**:
+
+| # | Alt+Insert → | Mit jelölj ki |
+|---|---|---|
+| 1 | **Constructor** | a `Save…DTO` mezői: **`id`, flag és halmaz nélkül** |
+| 2 | **Getter and Setter** | ugyanezek **+ a flag** (`cancelled`, `archived`) |
+| 3 | **Getter** | `id` + a kapcsolat-halmaz (setter nélkül) |
+| 4 | **equals() and hashCode()** | *IntelliJ default* → **csak az `id`** |
+
+Példa (`Event`): 1. `title`, `location`, `startDate`, `capacity` · 2. ugyanezek + `cancelled` · 3. `id`, `participants` · 4. `id`.
+
+**A szabály mezőnként:**
+
+| Mező | Konstruktorba? | Getter? | Setter? | Miért |
+|---|---|---|---|---|
+| **`id`** | ❌ | ✅ | ❌ | az **adatbázis adja** (`IDENTITY`). Olvasni kell, beállítani soha |
+| **rendes adatmező** (`title`, `name`, `email`…) | ✅ | ✅ | ✅ | ezt adja meg a felhasználó létrehozáskor, és ezt módosítja szerkesztéskor |
+| **állapot-flag kezdőértékkel** (`cancelled`, `archived`) | ❌ | ✅ | ✅ | létrehozáskor mindig `false` (a mező kezdőértéke), később a service állítja `true`-ra |
+| **kapcsolat-halmaz / lista** (`participants`) | ❌ | ✅ | ❌ | a halmaz már létezik (`new HashSet<>()`), a **tartalmát** módosítod: `getParticipants().add(...)` |
+| **`@ManyToOne` szülő** (pl. `Task.project`) | ✅ | ✅ | ritkán | a gyerek nem létezhet szülő nélkül, ezért a konstruktorban kapja meg |
+
+**Honnan tudod?**
+
+| Kérdés | Honnan derül ki |
+|---|---|
+| Kell-e a konstruktorba? | **„Mit ad meg a felhasználó létrehozáskor?”** Ez pontosan a `Save…DTO` mezői: `new Event(dto.title(), dto.location(), dto.startDate(), dto.capacity())` |
+| Kell-e setter? | **„Módosítja-e valaki később?”** Az `update…` az adatmezőket, a „törlés” (`cancel…`, `delete…`) a flaget. Az `id`-t és a halmazt senki nem írja felül |
+| Kell-e getter? | **Mindig, minden mezőhöz.** A `from()` és a service ezekből olvas |
+
+**`equals` / `hashCode` – mindig csak az `id`:**
+- **Miért kell?** A `Set` (`contains`, `remove`) ezzel dönti el, hogy két objektum ugyanaz-e. E nélkül a „már jelentkezett / már felvett” ellenőrzés soha nem találna egyezést.
+- **Miért csak az `id`?** Az entitást az azonosítója azonosítja. Ha a `name` is benne lenne, egy átnevezés után a halmaz „elveszítené” az elemet.
+- **Hova kell?** Ahhoz az entitáshoz, amelyik **a halmazban van** (pl. `Participant`, `Student`). A gazdába is beírhatod, nem árt: az órai minta mindkettőbe beteszi.
+- Az IntelliJ `Objects.equals(id, x.id)` / `Objects.hashCode(id)` formát generál. Ez is jó, nem kell átírni.
+
+⚠️ **Ne Alt+Enter → *Create method***, ha valahol piros egy getter: az `return null;`-t generál. A *Getter and Setter* ablakban **ne pipáld be az `id`-t**. Ellenőrzés: *Ctrl+F* → `return null` → **0 találat**.
+
 🔀 **Variációk:** a kapcsolatok, lásd a [9. pontot](#9-kapcsolatok-5-feladat).
 
 ⚠️ **Figyelj**
