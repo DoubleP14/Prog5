@@ -53,9 +53,65 @@ cd C:\ZH
 # Az Angular projektet ELORE inditsd, mert sokaig tolt (kozben jöhet a backend)
 ng new zh-angular --style=css --ssr=false --skip-git
 ```
-Ha AI-eszközről kérdez: *None*.
+Ha AI-eszközről kérdez: *None*. Ha mást kérdez (pl. zoneless), hagyd az alapértelmezést (Enter).
 
-**A backend projekt:** IntelliJ → *New Project → Spring Boot* (`C:\ZH\zh-backend`), lásd [SEGEDLET 1.](SEGEDLET.md#1-projekt-létrehozása).
+### A backend projekt létrehozása (IntelliJ)
+
+*File → New → Project… → bal oldalt **Spring Boot***
+
+| Mező | Érték |
+|---|---|
+| Name | `zh-backend` |
+| Location | `C:\ZH` |
+| Create Git repository | **nincs pipa** |
+| Language | Java |
+| **Type** | **Maven** (az alapértelmezés néha Gradle!) |
+| Group | `hu.mik.pte.prog5` |
+| Artifact | `zh` |
+| Package name | `hu.mik.pte.prog5.zh` |
+| JDK | **25** (temurin-25) |
+| Java | **25** |
+| Packaging | **Jar** |
+| Configuration | **YAML** |
+
+*Next →* Spring Boot: **4.2.0** (ne SNAPSHOT, ne M/RC), és pipáld be:
+
+| Csoport | Függőség |
+|---|---|
+| Web | **Spring Web** |
+| SQL | **Spring Data JPA** |
+| SQL | **PostgreSQL Driver** |
+| I/O | **Validation** |
+| (kereső: *springdoc*) | **SpringDoc OpenAPI** (ha nincs a listában: kézzel a `pom.xml`-be, lásd lent) |
+| Security | **Spring Security** – csak ha a feladat kéri |
+
+**Lombok NEM.** *Create* → várd meg a Sync-et (jobb alul a folyamatjelző).
+
+```powershell
+# Ha a Sync "ProjectUtils" hibat ir: a Maven wrapper verziojat 3.10.2-re kell irni (2 helyen)
+cd C:\ZH\zh-backend
+(Get-Content .mvn\wrapper\maven-wrapper.properties) -replace '3\.10\.3', '3.10.2' | Set-Content .mvn\wrapper\maven-wrapper.properties
+```
+Utána IntelliJ: jobb oldalt *Maven* → 🔄 (*Reload All Maven Projects*).
+
+Ha a SpringDoc nem volt a listában, a `pom.xml` `<dependencies>` részébe:
+```xml
+<dependency>
+    <groupId>org.springdoc</groupId>
+    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+    <version>3.2.1</version>
+</dependency>
+```
+
+**Csomagok** a `hu.mik.pte.prog5.zh` alá (jobb klikk → *New → Package*): `entity`, `repository`, `dto`, `service`, `controller`.
+
+```powershell
+# Ellenorzes: lefordul? (meg adatbazis nelkul is)
+$env:JAVA_HOME = "$HOME\.jdks\temurin-25.0.5"
+.\mvnw.cmd -q compile
+```
+
+Utána: compose (2.), `application.yaml` (lásd [SEGEDLET 3.](SEGEDLET.md#3-applicationyaml)), és a ▶.
 
 ---
 
@@ -190,6 +246,49 @@ ng g c courses-page
 ng g c students-page
 ng g s course-api
 ```
+
+### Mit kell átírni a generált projektben (sorrendben)
+
+IntelliJ-ben: *File → Open → `C:\ZH\zh-angular`*. A fájlok a `src/app` alatt vannak.
+
+| # | Fájl | Mit csinálsz |
+|---|---|---|
+| 1 | `app.config.ts` | lecseréled (lent) – **`provideHttpClient()`** bele, `provideZoneChangeDetection` ki |
+| 2 | `app.html` | a generált ~340 sort törlöd, csak a lenti 4 sor marad |
+| 3 | `app.ts` | `imports: [RouterOutlet, Header]` |
+| 4 | `app.routes.ts` | az útvonalak a feladatból (`/courses`, `/courses/:id/students`, és `''` → átirányítás) |
+| 5 | `models.ts` (*New → File*) | interfészek, **a mezőnevek a backend JSON-jéből** |
+| 6 | `<nev>-api.ts` | `inject(HttpClient)`, `basePath` = `http://localhost:<backend port>/api`, metódusonként egy `http.get<…>(…)` |
+| 7 | `header/` | `imports: [RouterLink]`, a **Neptun-kód** és a `routerLink` a listára |
+| 8 | `<lista>-page/` | `signal`, `ngOnInit` → `subscribe`, `@if` / `@for`, `[routerLink]` a részletekre |
+| 9 | `<reszlet>-page/` | `ActivatedRoute` → `snapshot.paramMap.get('id')`, üres esetben `@if (length > 0) … @else` |
+| 10 | `styles.css` | táblázat-stílus (nem kötelező) |
+| 11 | `*.spec.ts` | ahol `routerLink` vagy `ActivatedRoute` van: `providers: [provideRouter([])]`; az `app.spec.ts`-ben a „Hello” teszt helyett a Neptun-kódot keresd |
+
+A kódok: [SEGEDLET 11.](SEGEDLET.md#11-angular-7-feladat), teljesen kidolgozva: `zh_kurzus_nullarol/megoldas/zh-angular`.
+
+**`app.config.ts`** (1:1)
+```ts
+import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+
+import { routes } from './app.routes';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes), provideHttpClient()],
+};
+```
+
+**`app.html`** (1:1)
+```html
+<app-header />
+<main>
+  <router-outlet />
+</main>
+```
+
+**A backend oldalon se felejtsd:** minden controllerre `@CrossOrigin(origins = "http://localhost:4200")`, különben CORS-hiba.
 
 ```powershell
 # Inditas: http://localhost:4200 (leallitas: Ctrl+C)
